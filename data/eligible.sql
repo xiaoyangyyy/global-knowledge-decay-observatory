@@ -1,0 +1,1 @@
+CREATE VIEW eligible_urls AS SELECT * FROM urls WHERE NOT regexp_matches(url, '^https?://([a-z0-9-]+\.)*(toolforge\.org|wmflabs\.org|wikipedia\.org|wikimedia\.org|web\.archive\.org|archive\.(today|ph|is|vn|fo|li|md)|webcitation\.org)([:/?#]|$)', 'i');
