@@ -1,0 +1,15 @@
+assets/
+*.duckdb*
+*.sqlite*
+*.parquet
+*.zip
+*.tmp
+*.log
+*.lock
+__pycache__/
+*.pyc
+.venv/
+work/next/current/
+work/next/ssd/
+outputs/GKDO/PAUSE
+outputs/GKDO/*.json*

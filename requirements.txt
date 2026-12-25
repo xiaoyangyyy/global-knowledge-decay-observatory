@@ -1,0 +1,6 @@
+duckdb==1.4.2
+pyarrow
+requests
+beautifulsoup4
+lxml
+tldextract
