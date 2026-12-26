@@ -12,11 +12,24 @@
 
 候选网址尚未全部联网验证。Wikimedia 外链表包含站内导航、模板和脚注等各种位置。最后一批乌克兰语数据在达到目标时截断。不同语言的覆盖范围不均衡，不能用这个样本推断全球链接失效率。
 
+## 公开版的脱敏处理
+
+公开版保留原始 ID、来源和引用关系。自动检查发现 317 条记录含疑似访问令牌、会话标识或其他敏感参数。公开版将这些网址的查询部分替换为 `?gkdo_redacted=记录编号`，必要时同时移除敏感路径。首批 SQLite 中的两条对应记录同步处理。公开版未对每条历史链接逐一人工审查。
+
+其中 266 条记录计入 1 亿候选记录。进行网页访问或内容对比时应排除占位地址。重建数据库后，以下查询返回 99,999,734 条保留原字符串的候选记录，实际可访问性仍需核验。
+
+~~~sql
+SELECT count(*) FROM eligible_urls
+WHERE NOT contains(url, '?gkdo_redacted=');
+~~~
+
+批次表的 digest 记录采集时的输入摘要。下载文件应使用 [公开版 SHA-256 清单](data/SHA256SUMS.txt) 核对。
+
 ## 数据下载与查询
 
-完整快照通过 [v1.0.0 Release](https://github.com/xiaoyangyyy/global-knowledge-decay-observatory/releases/tag/v1.0.0) 分表提供。需要仓库读取权限。数据准备期间可先查看 [批次统计及来源](data/batches.csv) 和 [DuckDB 表结构](data/schema.sql)。
+完整快照通过 [v1.0.0 Release](https://github.com/xiaoyangyyy/global-knowledge-decay-observatory/releases/tag/v1.0.0) 分表提供。共 83 个附件，合计约 5.19 GB。无需登录即可在页面的 Assets 区下载。只想查看数据范围时，可先打开 [批次统计及来源](data/batches.csv) 和 [DuckDB 表结构](data/schema.sql)。
 
-在仓库根目录下载并校验文件。使用 Python 3.11、GitHub CLI 和 DuckDB 1.4.2。
+手动下载时，将全部 Parquet 分卷、两个 ZIP 文件和 [SHA256SUMS.txt](https://github.com/xiaoyangyyy/global-knowledge-decay-observatory/releases/download/v1.0.0/SHA256SUMS.txt) 放到仓库根目录下的 assets 文件夹，跳过下面第一行命令。也可使用已登录的 GitHub CLI 一次下载。然后用 Python 3.11 和 DuckDB 1.4.2 校验文件并重建数据库。
 
 ~~~sh
 gh release download v1.0.0 -R xiaoyangyyy/global-knowledge-decay-observatory -D assets
@@ -44,4 +57,4 @@ FROM read_parquet('assets/urls-*.parquet') LIMIT 10;
 
 ## 来源和使用边界
 
-初始论文数据来自 Tobin、Grover 和 Zhou 的 [Hiberlink project data](https://doi.org/10.7488/ds/230)，按 [ODC-By](seed/ODC-By.txt) 署名。维基百科数据来自 [Wikimedia Dumps](https://dumps.wikimedia.org/) 和各语言项目贡献者，参见[使用条款](https://dumps.wikimedia.org/legal.html)。原始链接可能易主、包含个人信息或指向不安全的内容。公开再发布前须复核隐私、许可和署名。自动访问应遵守站点访问规则、限速及退避要求。
+初始论文数据来自 Tobin、Grover 和 Zhou 的 [Hiberlink project data](https://doi.org/10.7488/ds/230)，按 [ODC-By](seed/ODC-By.txt) 署名。维基百科数据来自 [Wikimedia Dumps](https://dumps.wikimedia.org/) 和各语言项目贡献者，参见[使用条款](https://dumps.wikimedia.org/legal.html)。原始链接可能易主、包含个人信息或指向不安全的内容。使用或再分发数据时请复核隐私、许可和署名。如发现敏感链接，请通过 GitHub 批次信息定位记录，反馈时只提供表名和记录编号，避免公开粘贴原始网址。自动访问应遵守站点访问规则、限速及退避要求。
